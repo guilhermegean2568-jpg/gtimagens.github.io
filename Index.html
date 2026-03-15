@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>GT Imagens Personalizadas</title>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#000;
+color:#fff;
+text-align:center;
+padding:20px;
+}
+
+/* LOGO CENTRAL */
+
+.logo{
+font-size:32px;
+font-weight:bold;
+color:#00eaff;
+text-shadow:
+0 0 5px #00eaff,
+0 0 10px #00eaff,
+0 0 20px #00eaff,
+0 0 40px #00eaff;
+margin-bottom:20px;
+}
+
+/* CONTAINER */
+
+.container{
+max-width:600px;
+margin:auto;
+background:#0a0a0a;
+padding:25px;
+border-radius:10px;
+border:2px solid #00eaff;
+box-shadow:0 0 20px #00eaff;
+}
+
+/* BOTÕES */
+
+button{
+background:#00eaff;
+border:none;
+padding:12px 16px;
+margin:8px;
+border-radius:6px;
+color:#000;
+font-weight:bold;
+cursor:pointer;
+box-shadow:0 0 10px #00eaff;
+}
+
+button:hover{
+box-shadow:0 0 20px #00eaff;
+}
+
+/* PREVIEW */
+
+#preview{
+max-width:100%;
+margin-top:15px;
+border-radius:8px;
+}
+
+/* AREA CAPTURA */
+
+#areaSalvar{
+margin-top:20px;
+padding:15px;
+background:#000;
+border:2px solid #00eaff;
+border-radius:8px;
+}
+
+/* TEXTO PREÇO NEON */
+
+.preco{
+font-size:28px;
+margin-top:15px;
+font-weight:bold;
+color:#00eaff;
+text-shadow:
+0 0 5px #00eaff,
+0 0 10px #00eaff,
+0 0 20px #00eaff;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="logo">
+GT Imagens Personalizadas
+</div>
+
+<div class="container">
+
+<input type="file" id="upload" accept="image/*">
+
+<div id="areaSalvar">
+
+<img id="preview">
+
+<div class="preco" id="valor">
+Valor do Design
+</div>
+
+</div>
+
+<br>
+
+<button onclick="calcularPreco()">Gerar Valor</button>
+
+<button onclick="salvarImagem()">Salvar Imagem</button>
+
+<button onclick="enviarCliente()">Enviar para Cliente</button>
+
+</div>
+
+<script>
+
+let precoFinal=0
+
+document.getElementById("upload").addEventListener("change",function(event){
+
+const file=event.target.files[0]
+
+const reader=new FileReader()
+
+reader.onload=function(e){
+
+document.getElementById("preview").src=e.target.result
+
+}
+
+reader.readAsDataURL(file)
+
+})
+
+function calcularPreco(){
+
+let img=document.getElementById("preview")
+
+if(!img.src){
+alert("Selecione uma imagem primeiro")
+return
+}
+
+let largura=img.naturalWidth
+let altura=img.naturalHeight
+
+let pixels=largura*altura
+
+let preco=40
+
+if(pixels>500000) preco+=40
+if(pixels>1000000) preco+=60
+if(pixels>2000000) preco+=80
+
+precoFinal=preco
+
+document.getElementById("valor").innerText="Valor do Design: R$ "+preco
+
+}
+
+/* GERAR IMAGEM COM MARGEM */
+
+async function gerarImagem(){
+
+const area=document.getElementById("areaSalvar")
+
+const canvasOriginal=await html2canvas(area,{scale:3})
+
+const margem=120
+
+const canvasFinal=document.createElement("canvas")
+const ctx=canvasFinal.getContext("2d")
+
+canvasFinal.width=canvasOriginal.width+margem*2
+canvasFinal.height=canvasOriginal.height+margem*2
+
+ctx.fillStyle="#000"
+ctx.fillRect(0,0,canvasFinal.width,canvasFinal.height)
+
+ctx.drawImage(canvasOriginal,margem,margem)
+
+ctx.fillStyle="#00eaff"
+ctx.font="bold 60px Arial"
+ctx.textAlign="center"
+
+ctx.fillText(
+"GT Imagens Personalizadas",
+canvasFinal.width/2,
+canvasFinal.height-40
+)
+
+return canvasFinal
+
+}
+
+/* SALVAR IMAGEM */
+
+async function salvarImagem(){
+
+const canvasFinal=await gerarImagem()
+
+canvasFinal.toBlob(async function(blob){
+
+const file=new File([blob],"GT_Banner.png",{type:"image/png"})
+
+if(navigator.canShare && navigator.canShare({files:[file]})){
+
+await navigator.share({
+files:[file],
+title:"GT Imagens Personalizadas"
+})
+
+}else{
+
+const link=document.createElement("a")
+link.href=URL.createObjectURL(blob)
+link.download="GT_Banner.png"
+link.click()
+
+}
+
+})
+
+}
+
+/* ENVIAR PARA CLIENTE */
+
+async function enviarCliente(){
+
+const canvasFinal=await gerarImagem()
+
+canvasFinal.toBlob(async function(blob){
+
+const file=new File([blob],"GT_Banner.png",{type:"image/png"})
+
+if(navigator.canShare && navigator.canShare({files:[file]})){
+
+await navigator.share({
+files:[file],
+title:"GT Imagens Personalizadas",
+text:"Arte criada pela GT Imagens Personalizadas"
+})
+
+}else{
+
+alert("Compartilhamento não suportado")
+
+}
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
